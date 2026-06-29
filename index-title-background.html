@@ -1,0 +1,365 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REP-FORGE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="auth-screen" id="authScreen" aria-label="Sign up or sign in">
+    <form class="auth-card" id="authForm">
+      <p class="eyebrow">REP-FORGE account</p>
+      <h2>Sign in to track your lifts</h2>
+      <p class="auth-copy">Use your email so your workout days, lifts, sets, reps, and calendar stay saved to your account on this browser.</p>
+      <label>
+        Email
+        <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      </label>
+      <div class="auth-actions">
+        <button id="signUpBtn" type="button" class="primary-button">Sign up</button>
+        <button id="signInBtn" type="submit" class="secondary-button">Sign in</button>
+      </div>
+      <p class="auth-message" id="authMessage" role="status"></p>
+    </form>
+  </section>
+
+  <main class="app-shell" hidden>
+    <div class="account-bar" id="accountBar" hidden>
+      <span>Signed in as <strong id="accountEmail"></strong></span>
+      <button id="signOutBtn" type="button" class="secondary-button">Sign out</button>
+    </div>
+
+    <section class="hero" aria-label="REP-FORGE">
+      <div class="hero-content">
+        <p class="eyebrow">Train. Track. Repeat.</p>
+        <h1>REP-FORGE</h1>
+        <p class="hero-copy">Build lifting days, rename workouts, update sets and reps, and keep every lift organized in one sharp training board.</p>
+      </div>
+    </section>
+
+    <section class="tracker" aria-label="Workout tracker">
+      <div class="day-rail">
+        <div class="rail-header">
+          <span>Calendar</span>
+          <button class="icon-button text-icon-button" id="resetWeekBtn" type="button" aria-label="Reset week" title="Reset week">Reset</button>
+        </div>
+        <div class="calendar-tools">
+          <button class="icon-button" id="prevMonthBtn" type="button" aria-label="Previous month" title="Previous month">&lt;</button>
+          <strong id="calendarTitle"></strong>
+          <button class="icon-button" id="nextMonthBtn" type="button" aria-label="Next month" title="Next month">&gt;</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+          <span>Sat</span>
+          <span>Sun</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" aria-label="Workout calendar"></div>
+        <div class="rail-header schedule-header">
+          <span>Saved days</span>
+        </div>
+        <div class="day-list" id="dayList" role="tablist" aria-label="Saved workout days"></div>
+      </div>
+
+      <section class="workout-panel">
+        <header class="workout-top">
+          <div class="date-block">
+            <label for="dayDate">Date</label>
+            <input id="dayDate" type="date">
+          </div>
+          <div class="streak">12 day streak</div>
+        </header>
+
+        <div class="title-grid">
+          <label>
+            Day name
+            <select id="dayName">
+              <option value="Push Day">Push Day</option>
+              <option value="Pull Day">Pull Day</option>
+              <option value="Leg Day">Leg Day</option>
+              <option value="Rest Day">Rest Day</option>
+            </select>
+          </label>
+          <label>
+            Workout focus
+            <input id="workoutName" type="text" placeholder="Heavy Bench">
+          </label>
+          <label>
+            Est. time
+            <input id="estimatedTime" type="number" min="0" step="5" placeholder="65">
+          </label>
+        </div>
+
+        <section class="generator-panel" aria-label="Workout generator">
+          <div>
+            <h3 class="generator-title">Workout Generator</h3>
+            <strong>Choose a training style</strong>
+          </div>
+          <div class="generator-actions">
+            <select id="workoutStyle" class="workout-style" aria-label="Workout generation style" title="Workout generation style">
+              <option value="standard">Standard</option>
+              <option value="explosive">Explosive / Power</option>
+              <option value="strength">Strength</option>
+              <option value="hypertrophy">Muscle Growth</option>
+              <option value="conditioning">Conditioning</option>
+            </select>
+            <button id="generateWorkoutBtn" type="button" class="primary-button">Generate workout</button>
+          </div>
+        </section>
+
+        <div class="section-title">
+          <div class="workout-heading-block">
+            <h2 id="workoutHeading">Push Day</h2>
+            <p id="workoutSubheading">Chest / Shoulders / Triceps</p>
+          </div>
+          <div class="title-actions">
+            <button id="addSectionBtn" type="button" class="primary-button">Add section</button>
+            <button id="addRecoveryBtn" type="button" class="primary-button">Add recovery</button>
+          </div>
+        </div>
+
+        <div class="lift-list" id="liftList" aria-live="polite"></div>
+        <div class="recovery-list" id="recoveryList" aria-live="polite"></div>
+
+      </section>
+    </section>
+    <section class="fuel-console" id="fuelConsole" aria-label="Fuel and calorie tracker">
+      <div class="fuel-command">
+        <div>
+          <p class="eyebrow">Fuel command</p>
+          <h2>Fuel Tracker</h2>
+          <p>Log meals, calculate your daily calorie target, and match nutrition to your training output.</p>
+        </div>
+      </div>
+
+      <div class="fuel-summary" aria-label="Daily fuel summary">
+        <div class="fuel-stat">
+          <span>Meals</span>
+          <strong id="fuelMealCount">0</strong>
+        </div>
+        <div class="fuel-stat">
+          <span>Calories logged</span>
+          <strong id="fuelTotalCalories">0</strong>
+        </div>
+        <div class="fuel-stat">
+          <span>Daily target</span>
+          <strong id="fuelDailyTarget">--</strong>
+        </div>
+        <div class="fuel-stat">
+          <span>Remaining</span>
+          <strong id="fuelRemainingCalories">--</strong>
+        </div>
+      </div>
+
+      <div class="fuel-grid">
+        <section class="fuel-panel">
+          <div class="fuel-panel-heading">
+            <div>
+              <p class="eyebrow">Fuel log</p>
+              <h3>Today's intake</h3>
+            </div>
+            <button class="secondary-button" id="clearFuelMealsBtn" type="button">Reset</button>
+          </div>
+
+          <form class="fuel-form" id="fuelMealForm">
+            <label>
+              Meal
+              <input id="fuelMealName" type="text" placeholder="Chicken rice bowl" required>
+            </label>
+            <label>
+              Calories
+              <input id="fuelMealCalories" type="number" min="1" step="1" placeholder="520" required>
+            </label>
+            <label>
+              Type
+              <select id="fuelMealType">
+                <option>Breakfast</option>
+                <option>Lunch</option>
+                <option>Dinner</option>
+                <option>Snack</option>
+              </select>
+            </label>
+            <button class="primary-button" id="addFuelMealBtn" type="submit">Log fuel</button>
+          </form>
+
+          <div class="fuel-progress" aria-label="Daily calorie progress">
+            <div class="fuel-progress-track">
+              <div class="fuel-progress-fill" id="fuelProgressFill"></div>
+            </div>
+            <div class="fuel-progress-caption">
+              <span id="fuelProgressStatus">Set a target to see your daily progress.</span>
+              <span id="fuelProgressPercent">0%</span>
+            </div>
+          </div>
+
+          <div class="fuel-meal-list" id="fuelMealList" aria-live="polite"></div>
+        </section>
+
+        <section class="fuel-panel">
+          <div class="fuel-panel-heading">
+            <div>
+              <p class="eyebrow">Target builder</p>
+              <h3>Daily calories</h3>
+            </div>
+          </div>
+
+          <form class="fuel-calc-form" id="fuelCalculatorForm">
+            <div class="fuel-segmented" role="group" aria-label="Profile">
+              <input type="radio" name="fuelSex" id="fuelSexFemale" value="female" checked>
+              <label for="fuelSexFemale">Female</label>
+              <input type="radio" name="fuelSex" id="fuelSexMale" value="male">
+              <label for="fuelSexMale">Male</label>
+            </div>
+
+            <div class="fuel-field-row">
+              <label>
+                Age
+                <input id="fuelAge" type="number" min="13" max="100" step="1" placeholder="28" required>
+              </label>
+              <label>
+                Weight (lb)
+                <input id="fuelWeight" type="number" min="50" max="700" step="0.1" placeholder="165" required>
+              </label>
+            </div>
+
+            <div class="fuel-field-row">
+              <label>
+                Feet
+                <input id="fuelHeightFeet" type="number" min="3" max="8" step="1" placeholder="5" required>
+              </label>
+              <label>
+                Inches
+                <input id="fuelHeightInches" type="number" min="0" max="11" step="1" placeholder="10" required>
+              </label>
+            </div>
+
+            <label>
+              Exercise level
+              <select id="fuelActivity">
+                <option value="1.2">Little or no exercise</option>
+                <option value="1.375">Light exercise, 1-3 days/week</option>
+                <option value="1.55" selected>Moderate exercise, 3-5 days/week</option>
+                <option value="1.725">Hard exercise, 6-7 days/week</option>
+                <option value="1.9">Very hard exercise or physical job</option>
+              </select>
+            </label>
+
+            <label>
+              Goal
+              <select id="fuelGoal">
+                <option value="0" selected>Maintain weight</option>
+                <option value="-300">Slow fat loss</option>
+                <option value="-500">Steady fat loss</option>
+                <option value="300">Lean muscle gain</option>
+                <option value="500">Faster weight gain</option>
+              </select>
+            </label>
+
+            <button class="primary-button" type="submit">Set target</button>
+          </form>
+
+          <div class="fuel-result">
+            <span>Estimated daily target</span>
+            <strong id="fuelCalculatorResult">--</strong>
+            <p id="fuelResultDetail">Enter your stats to calculate a calorie target.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+  <template id="fuelMealTemplate">
+    <article class="fuel-meal-item">
+      <div>
+        <span class="fuel-meal-type"></span>
+        <h4></h4>
+      </div>
+      <div class="fuel-meal-actions">
+        <strong></strong>
+        <button type="button" aria-label="Remove meal">Remove</button>
+      </div>
+    </article>
+  </template>
+  </main>
+
+  <template id="liftTemplate">
+    <article class="lift-row">
+      <div class="lift-number"></div>
+      <div class="lift-fields">
+        <label>
+          Lift
+          <input class="lift-name" type="text" placeholder="Bench Press">
+        </label>
+        <div class="mini-grid">
+          <label>
+            Sets
+            <input class="lift-sets" type="number" min="1" step="1">
+          </label>
+          <label>
+            Reps
+            <input class="lift-reps" type="text" placeholder="8-10">
+          </label>
+          <label>
+            Weight
+            <input class="lift-weight" type="number" min="0" step="5">
+          </label>
+        </div>
+      </div>
+      <button class="remove-button" type="button" aria-label="Remove lift" title="Remove lift">Remove</button>
+    </article>
+  </template>
+
+  <template id="sectionTemplate">
+    <section class="workout-section">
+      <div class="workout-section-top">
+        <label>
+          Section
+          <select class="section-name">
+            <option value="Main Lifts">Main Lifts</option>
+            <option value="Abs/Core">Abs/Core</option>
+            <option value="Cardio">Cardio</option>
+            <option value="Mobility">Mobility</option>
+          </select>
+        </label>
+        <div class="section-actions">
+          <button class="secondary-button add-section-lift" type="button">Add exercise</button>
+          <button class="remove-button remove-section" type="button" aria-label="Remove section" title="Remove section">Remove</button>
+        </div>
+      </div>
+      <div class="section-lifts"></div>
+    </section>
+  </template>
+
+  <template id="recoveryTemplate">
+    <article class="recovery-row">
+      <div class="lift-number"></div>
+      <div class="lift-fields">
+        <label>
+          Recovery
+          <input class="recovery-name" type="text" placeholder="Stretching">
+        </label>
+        <div class="mini-grid recovery-grid">
+          <label>
+            Time
+            <input class="recovery-time" type="text" placeholder="20 min">
+          </label>
+          <label>
+            Notes
+            <input class="recovery-notes" type="text" placeholder="Easy pace, light work">
+          </label>
+        </div>
+      </div>
+      <button class="remove-button" type="button" aria-label="Remove recovery" title="Remove recovery">Remove</button>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
